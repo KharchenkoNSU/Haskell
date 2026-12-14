@@ -1,6 +1,7 @@
-import Data.Char (ord)
+{-# LANGUAGE QuasiQuotes, FlexibleContexts #-}
+
 import System.IO
-import Text.Regex.PCRE
+import Text.Regex.PCRE.Heavy
 
 main :: IO ()
 main = do
@@ -9,10 +10,8 @@ main = do
  content <- hGetContents' file
  hClose file
      
- let asciiContent = map (\c -> if ord c > 127 then ' ' else c) content
-     pat = "(?is)<a\\s+(?:[^>]*\\s)?href\\s*=\\s*\"(https://[^\"]+)\""
-     ms = asciiContent =~ pat :: [[String]]
-     urls = [u | (_:u:_) <- ms]
+ let matches = scan [re|(?is)<a\s+(?:[^>]*\s)?href\s*=\s*"(https://[^"]+)"|] content
+     urls = [u | (_, [u]) <- matches]
 
  file <- openFile "Task3.txt" WriteMode
  hSetEncoding file utf8
