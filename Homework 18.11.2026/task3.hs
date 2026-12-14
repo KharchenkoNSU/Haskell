@@ -1,3 +1,4 @@
+import Data.Char (ord)
 import System.IO
 import Text.Regex.PCRE
 
@@ -7,9 +8,10 @@ main = do
  hSetEncoding file utf8
  content <- hGetContents' file
  hClose file
- 
- let pat = "<a[^>]*href=\"(https://[^\"]+)\""
-     ms = concat [line =~ pat :: [[String]] | line <- lines content]
+     
+ let asciiContent = map (\c -> if ord c > 127 then ' ' else c) content
+     pat = "(?is)<a\\s+(?:[^>]*\\s)?href\\s*=\\s*\"(https://[^\"]+)\""
+     ms = asciiContent =~ pat :: [[String]]
      urls = [u | (_:u:_) <- ms]
 
  file <- openFile "Task3.txt" WriteMode
