@@ -111,6 +111,8 @@ cat > "$WORK/fix3.html" <<'FIX3_EOF'
 <html>
 <body>
   <p>Ссылки: <a href="https://example.com/one">первая</a> и <a class="ext" href="https://example.com/two">вторая</a>.</p>
+  <a href="https://example.org/путь/к-странице">кириллица в пути</a>
+  <a class="ru" href="https://пример.испытание/страница?язык=ru">кириллический домен и запрос</a>
   <area href="https://example.org/a">
   <a data-href="https://example.org/b">не ссылка</a>
   <a href="http://not-https.example.com/c">не https</a>
@@ -125,6 +127,8 @@ FIX3_EOF
 cat > "$WORK/exp3_base.txt" <<'EXP3_EOF'
 https://example.com/one
 https://example.com/two
+https://example.org/путь/к-странице
+https://пример.испытание/страница?язык=ru
 https://example.com/UPPER
 https://example.com/multiline
 https://example.com/empty
@@ -133,6 +137,16 @@ cat > "$WORK/fix3_none.html" <<'FIX3N_EOF'
 <html><body><p>Ссылок здесь нет.</p></body></html>
 FIX3N_EOF
 : > "$WORK/exp3_none.txt"
+cat > "$WORK/fix3_ru.html" <<'FIX3RU_EOF'
+<html><body>
+<a href="https://пример.испытание/один">раз</a>
+<a href="https://example.org/два/три">два</a>
+</body></html>
+FIX3RU_EOF
+cat > "$WORK/exp3_ru.txt" <<'EXP3RU_EOF'
+https://пример.испытание/один
+https://example.org/два/три
+EXP3RU_EOF
 
 cat > "$WORK/fix4.html" <<'FIX4_EOF'
 <!DOCTYPE html>
@@ -208,6 +222,7 @@ echo
 echo "== Задача 3: URL из ссылок <a href=\"https://...\" =="
 if [ -x "$WORK/bin/task3" ]; then
   check_file task3 "базовый документ (с ловушками)" "$WORK/fix3.html"      "$WORK/exp3_base.txt"  "Task3.txt"
+  check_file task3 "только не-ASCII ссылки"         "$WORK/fix3_ru.html"   "$WORK/exp3_ru.txt"    "Task3.txt"
   check_file task3 "ссылок нет"                     "$WORK/fix3_none.html" "$WORK/exp3_none.txt"  "Task3.txt"
 else
   echo "  (пропущено: task3 не собран)"
