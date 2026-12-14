@@ -10,8 +10,9 @@ main = do
  content <- hGetContents' file
  hClose file
 
- let matches = scan [re|(?i)<h([1-6])[^>]*>(.*?)</h\1>|] content
-     headers = [title | (_, [_, title]) <- matches]
+ let matches = scan [re|(?is)<h([1-6])[^>]*>(.*?)</h\1>|] content
+     headers = [unwords (words title) | (_, [_, title]) <- matches]
+ 
 
  file <- openFile "Task4.txt" WriteMode
  hSetEncoding file utf8
