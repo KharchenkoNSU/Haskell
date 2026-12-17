@@ -1,10 +1,17 @@
+module Main where
+
+import Data.Char (isSpace)
 import Data.Maybe (fromJust)
 import Person
 
+trim :: String -> String
+trim = f . f
+  where f = reverse . dropWhile isSpace
+
 toFormat :: Person -> String
 toFormat p = unlines [ 
-  "name = "   ++ show (name p), 
-  "age = "    ++ show (age p), 
+  "name = " ++ show (name p), 
+  "age = " ++ show (age p), 
   "weight = " ++ show (weight p)
   ]
 
@@ -15,8 +22,10 @@ fromFormat text = Person {
   weight = read (get "weight")
   }
   where
-    parseLine line = let w = words line in (head w, unwords (drop 2 w))
-    pairs = map parseLine (lines text)
+    parseLine line =
+      let (k, rest) = break (== '=') line
+      in (trim k, trim (drop 1 rest))
+    pairs = map parseLine (filter (not . null . trim) (lines text))
     get k = fromJust (lookup k pairs)
 
 main :: IO ()
